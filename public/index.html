@@ -1,10 +1,630 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Cambridge Grade Calculator</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambridge Grade & Target-Mark Calculator (IGCSE, AS & A Level)</title>
+  <meta name="description" content="Free Cambridge exam grade and reverse target-mark calculator for IGCSE, AS & A Level Mathematics, Physics, Chemistry, and Biology." />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --soft-blue: #eff6ff;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --bad-bg: #fef2f2;
+      --bad-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 14px 48px;
+    }
+
+    .container { max-width: 780px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 18px; }
+    header h1 { font-size: 1.65rem; margin-bottom: 6px; letter-spacing: -0.02em; }
+    header p { color: var(--muted); font-size: 0.96rem; }
+
+    .banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 18px;
+      background: #f3f4f6;
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .paper-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .paper-row:last-of-type { border-bottom: none; }
+    .paper-meta { font-size: 0.82rem; color: var(--muted); font-weight: 400; }
+
+    .result-box {
+      margin-top: 18px;
+      background: var(--soft-blue);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .result-box.ok { background: var(--ok-bg); border-color: #a7f3d0; color: var(--ok-text); }
+    .result-box.bad { background: var(--bad-bg); border-color: #fecaca; color: var(--bad-text); }
+
+    .result-grade {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .result-sub { font-size: 0.94rem; }
+    .note { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+
+    .hidden { display: none; }
+
+    h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .guide p { font-size: 0.93rem; color: #374151; margin-bottom: 10px; }
+    .guide ul { padding-left: 18px; font-size: 0.92rem; color: #374151; margin-bottom: 10px; }
+    .guide li { margin-bottom: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    th { background: #f9fafb; font-weight: 700; }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+  </style>
 </head>
 <body>
-  <h1>It's live!</h1>
-  <p>My first website is working.</p>
+  <div class="container">
+    <header>
+      <h1>Cambridge Grade Calculator</h1>
+      <p>Instant past-paper grades and “what do I need?” targets for IGCSE, AS &amp; A Level</p>
+    </header>
+
+    <div class="banner">
+      <strong>Demo thresholds loaded:</strong> The numbers inside this starter version are editable sample placeholders so you can test the calculator right away. Replace them in <code>SAMPLE_DATA</code> inside <code>index.html</code> with official published Cambridge PDF thresholds before sharing widely.
+    </div>
+
+    <main class="card">
+      <div class="grid-2">
+        <div>
+          <label for="levelSelect">Qualification Level</label>
+          <select id="levelSelect">
+            <option value="igcse">Cambridge IGCSE</option>
+            <option value="alevel">Cambridge AS &amp; A Level</option>
+          </select>
+        </div>
+        <div>
+          <label for="subjectSelect">Subject (<span id="codeLabel">0580</span>)</label>
+          <select id="subjectSelect">
+            <option value="maths">Mathematics</option>
+            <option value="physics">Physics</option>
+            <option value="chemistry">Chemistry</option>
+            <option value="biology">Biology</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button id="tabSingle" class="tab-btn active" type="button">Single Past Paper</button>
+        <button id="tabCombined" class="tab-btn" type="button">Full Exam &amp; Target</button>
+      </div>
+
+      <!-- Single Past Paper Mode -->
+      <section id="singleSection">
+        <div class="grid-2">
+          <div>
+            <label for="paperSelect">Choose Paper</label>
+            <select id="paperSelect"></select>
+          </div>
+          <div>
+            <label for="singleMark">Your Raw Mark <span id="singleMaxLabel" class="paper-meta"></span></label>
+            <input id="singleMark" type="number" min="0" step="0.5" placeholder="e.g. 52" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Full Exam / Reverse Target Mode -->
+      <section id="combinedSection" class="hidden">
+        <p style="font-size:0.86rem; color:#4b5563; margin-bottom:10px;">
+          Fill in all papers to get your combined grade, or <strong>leave one paper blank</strong> to see what mark you need on it.
+        </p>
+        <div id="paperInputs"></div>
+        <div style="margin-top:12px; max-width:240px;">
+          <label for="targetGrade">Target Grade (for blank paper)</label>
+          <select id="targetGrade"></select>
+        </div>
+      </section>
+
+      <div id="resultBox" class="result-box">
+        <div id="resultGrade" class="result-grade">—</div>
+        <div id="resultSub" class="result-sub">Enter a mark above to see your estimated grade.</div>
+        <div id="resultNote" class="note"></div>
+      </div>
+    </main>
+
+    <section class="card">
+      <h2>Threshold Table (<span id="tableTitle">IGCSE Mathematics 0580</span> — Demo Values)</h2>
+      <div class="table-wrap">
+        <table id="thresholdTable"></table>
+      </div>
+    </section>
+
+    <section class="card guide">
+      <h2>How Cambridge Grade Calculations Work</h2>
+      <p>
+        Cambridge exams rarely convert raw marks into a simple flat percentage. Each exam series publishes specific grade thresholds based on paper difficulty and candidate performance, so a score of 65% in one series might earn a higher grade than the same score in another.
+      </p>
+      <ul>
+        <li><strong>No A* on a single paper:</strong> Cambridge only awards A* across combined exam totals, never on an individual past paper. Single-paper results therefore range from A to E (or a to e for AS components).</li>
+        <li><strong>Weighting factors matter:</strong> In some syllabuses, papers are multiplied by weighting factors before being added together. For example, IGCSE Extended Science papers commonly weight Paper 2 by 1.5, Paper 4 by 1.25, and Paper 6 by 1.0 to form a weighted total out of 200.</li>
+        <li><strong>Using reverse target mode:</strong> Leave your upcoming or final paper blank, pick your target grade, and this calculator solves the exact minimum raw mark required after accounting for each paper's weighting.</li>
+      </ul>
+      <p>
+        <strong>Alternative 9–1 grading codes:</strong> If you take the 9–1 IGCSE route instead of A*–G, note that Cambridge uses separate syllabus codes (Mathematics 0980, Physics 0972, Chemistry 0971, Biology 0970). Always confirm your exact paper variant (1, 2, or 3) against official threshold tables.
+      </p>
+    </section>
+
+    <footer>
+      Independent student revision tool. Not affiliated with or endorsed by Cambridge Assessment International Education.
+    </footer>
+  </div>
+
+  <script>
+    // ============================================================
+    // REPLACE THESE SAMPLE THRESHOLDS WITH OFFICIAL CAMBRIDGE PDFs
+    // ============================================================
+    const SAMPLE_DATA = {
+      igcse: {
+        maths: {
+          title: "IGCSE Mathematics (Extended)",
+          code: "0580",
+          singleOrder: ["A", "B", "C", "D", "E"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 200,
+          papers: [
+            { id: "p2", name: "Paper 2 (Non-calculator)", max: 100, weight: 1, t: { A: 72, B: 58, C: 44, D: 33, E: 22 } },
+            { id: "p4", name: "Paper 4 (Calculator)", max: 100, weight: 1, t: { A: 70, B: 56, C: 42, D: 31, E: 20 } }
+          ],
+          combined: { "A*": 168, A: 140, B: 112, C: 85, D: 63, E: 42 }
+        },
+        physics: {
+          title: "IGCSE Physics (Extended)",
+          code: "0625",
+          singleOrder: ["A", "B", "C", "D", "E"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 200,
+          papers: [
+            { id: "p2", name: "Paper 2 (Multiple Choice)", max: 40, weight: 1.5, t: { A: 29, B: 24, C: 19, D: 15, E: 11 } },
+            { id: "p4", name: "Paper 4 (Theory)", max: 80, weight: 1.25, t: { A: 54, B: 45, C: 36, D: 28, E: 20 } },
+            { id: "p6", name: "Paper 6 (Alt to Practical)", max: 40, weight: 1, t: { A: 29, B: 24, C: 19, D: 15, E: 11 } }
+          ],
+          combined: { "A*": 152, A: 130, B: 108, C: 86, D: 66, E: 48 }
+        },
+        chemistry: {
+          title: "IGCSE Chemistry (Extended)",
+          code: "0620",
+          singleOrder: ["A", "B", "C", "D", "E"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 200,
+          papers: [
+            { id: "p2", name: "Paper 2 (Multiple Choice)", max: 40, weight: 1.5, t: { A: 29, B: 24, C: 19, D: 15, E: 11 } },
+            { id: "p4", name: "Paper 4 (Theory)", max: 80, weight: 1.25, t: { A: 54, B: 45, C: 36, D: 28, E: 20 } },
+            { id: "p6", name: "Paper 6 (Alt to Practical)", max: 40, weight: 1, t: { A: 29, B: 24, C: 19, D: 15, E: 11 } }
+          ],
+          combined: { "A*": 152, A: 130, B: 108, C: 86, D: 66, E: 48 }
+        },
+        biology: {
+          title: "IGCSE Biology (Extended)",
+          code: "0610",
+          singleOrder: ["A", "B", "C", "D", "E"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 200,
+          papers: [
+            { id: "p2", name: "Paper 2 (Multiple Choice)", max: 40, weight: 1.5, t: { A: 29, B: 24, C: 19, D: 15, E: 11 } },
+            { id: "p4", name: "Paper 4 (Theory)", max: 80, weight: 1.25, t: { A: 54, B: 45, C: 36, D: 28, E: 20 } },
+            { id: "p6", name: "Paper 6 (Alt to Practical)", max: 40, weight: 1, t: { A: 29, B: 24, C: 19, D: 15, E: 11 } }
+          ],
+          combined: { "A*": 152, A: 130, B: 108, C: 86, D: 66, E: 48 }
+        }
+      },
+      alevel: {
+        maths: {
+          title: "A Level Mathematics",
+          code: "9709",
+          singleOrder: ["a", "b", "c", "d", "e"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 250,
+          papers: [
+            { id: "p1", name: "Paper 1 (Pure Maths 1)", max: 75, weight: 1, t: { a: 56, b: 48, c: 40, d: 32, e: 24 } },
+            { id: "p3", name: "Paper 3 (Pure Maths 3)", max: 75, weight: 1, t: { a: 54, b: 46, c: 38, d: 30, e: 22 } },
+            { id: "p4", name: "Paper 4 (Mechanics)", max: 50, weight: 1, t: { a: 37, b: 31, c: 25, d: 19, e: 13 } },
+            { id: "p5", name: "Paper 5 (Prob & Stats 1)", max: 50, weight: 1, t: { a: 38, b: 32, c: 26, d: 20, e: 14 } }
+          ],
+          combined: { "A*": 210, A: 182, B: 155, C: 128, D: 101, E: 74 }
+        },
+        physics: {
+          title: "A Level Physics",
+          code: "9702",
+          singleOrder: ["a", "b", "c", "d", "e"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 260,
+          papers: [
+            { id: "p1", name: "Paper 1 (Multiple Choice)", max: 40, weight: 1, t: { a: 29, b: 25, c: 21, d: 17, e: 13 } },
+            { id: "p2", name: "Paper 2 (AS Structured)", max: 60, weight: 1, t: { a: 43, b: 36, c: 30, d: 24, e: 18 } },
+            { id: "p3", name: "Paper 3 (Practical Skills)", max: 40, weight: 0.75, t: { a: 29, b: 25, c: 21, d: 17, e: 13 } },
+            { id: "p4", name: "Paper 4 (A2 Structured)", max: 100, weight: 1, t: { a: 68, b: 57, c: 47, d: 37, e: 27 } },
+            { id: "p5", name: "Paper 5 (Planning & Eval)", max: 30, weight: 1, t: { a: 21, b: 18, c: 15, d: 12, e: 9 } }
+          ],
+          combined: { "A*": 195, A: 170, B: 146, C: 122, D: 98, E: 74 }
+        },
+        chemistry: {
+          title: "A Level Chemistry",
+          code: "9701",
+          singleOrder: ["a", "b", "c", "d", "e"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 260,
+          papers: [
+            { id: "p1", name: "Paper 1 (Multiple Choice)", max: 40, weight: 1, t: { a: 29, b: 25, c: 21, d: 17, e: 13 } },
+            { id: "p2", name: "Paper 2 (AS Structured)", max: 60, weight: 1, t: { a: 43, b: 36, c: 30, d: 24, e: 18 } },
+            { id: "p3", name: "Paper 3 (Practical Skills)", max: 40, weight: 0.75, t: { a: 29, b: 25, c: 21, d: 17, e: 13 } },
+            { id: "p4", name: "Paper 4 (A2 Structured)", max: 100, weight: 1, t: { a: 68, b: 57, c: 47, d: 37, e: 27 } },
+            { id: "p5", name: "Paper 5 (Planning & Eval)", max: 30, weight: 1, t: { a: 21, b: 18, c: 15, d: 12, e: 9 } }
+          ],
+          combined: { "A*": 195, A: 170, B: 146, C: 122, D: 98, E: 74 }
+        },
+        biology: {
+          title: "A Level Biology",
+          code: "9700",
+          singleOrder: ["a", "b", "c", "d", "e"],
+          combinedOrder: ["A*", "A", "B", "C", "D", "E"],
+          combinedMax: 260,
+          papers: [
+            { id: "p1", name: "Paper 1 (Multiple Choice)", max: 40, weight: 1, t: { a: 29, b: 25, c: 21, d: 17, e: 13 } },
+            { id: "p2", name: "Paper 2 (AS Structured)", max: 60, weight: 1, t: { a: 43, b: 36, c: 30, d: 24, e: 18 } },
+            { id: "p3", name: "Paper 3 (Practical Skills)", max: 40, weight: 0.75, t: { a: 29, b: 25, c: 21, d: 17, e: 13 } },
+            { id: "p4", name: "Paper 4 (A2 Structured)", max: 100, weight: 1, t: { a: 68, b: 57, c: 47, d: 37, e: 27 } },
+            { id: "p5", name: "Paper 5 (Planning & Eval)", max: 30, weight: 1, t: { a: 21, b: 18, c: 15, d: 12, e: 9 } }
+          ],
+          combined: { "A*": 195, A: 170, B: 146, C: 122, D: 98, E: 74 }
+        }
+      }
+    };
+
+    const levelEl = document.getElementById("levelSelect");
+    const subjectEl = document.getElementById("subjectSelect");
+    const codeLabelEl = document.getElementById("codeLabel");
+    const tabSingle = document.getElementById("tabSingle");
+    const tabCombined = document.getElementById("tabCombined");
+    const singleSection = document.getElementById("singleSection");
+    const combinedSection = document.getElementById("combinedSection");
+    const paperSelectEl = document.getElementById("paperSelect");
+    const singleMaxLabel = document.getElementById("singleMaxLabel");
+    const singleMarkEl = document.getElementById("singleMark");
+    const paperInputsEl = document.getElementById("paperInputs");
+    const targetGradeEl = document.getElementById("targetGrade");
+    const resultBox = document.getElementById("resultBox");
+    const resultGrade = document.getElementById("resultGrade");
+    const resultSub = document.getElementById("resultSub");
+    const resultNote = document.getElementById("resultNote");
+    const tableTitle = document.getElementById("tableTitle");
+    const thresholdTable = document.getElementById("thresholdTable");
+
+    let mode = "single";
+
+    function currentData() {
+      return SAMPLE_DATA[levelEl.value][subjectEl.value];
+    }
+
+    function setResult(grade, sub, note, status) {
+      resultBox.className = "result-box" + (status ? " " + status : "");
+      resultGrade.textContent = grade;
+      resultSub.textContent = sub;
+      resultNote.textContent = note || "";
+    }
+
+    function getGradeInfo(score, thresholds, order) {
+      for (let i = 0; i < order.length; i++) {
+        const g = order[i];
+        if (score >= thresholds[g]) {
+          const above = Math.round((score - thresholds[g]) * 100) / 100;
+          const next = i > 0 ? order[i - 1] : null;
+          const toNext = next ? Math.round((thresholds[next] - score) * 100) / 100 : null;
+          return { grade: g, above, next, toNext };
+        }
+      }
+      const lowest = order[order.length - 1];
+      return {
+        grade: "U",
+        above: 0,
+        next: lowest,
+        toNext: Math.round((thresholds[lowest] - score) * 100) / 100
+      };
+    }
+
+    function renderSelectors() {
+      const data = currentData();
+      codeLabelEl.textContent = data.code;
+
+      // Single paper dropdown
+      paperSelectEl.innerHTML = "";
+      data.papers.forEach((p, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${p.name} (out of ${p.max})`;
+        paperSelectEl.appendChild(opt);
+      });
+
+      // Full exam inputs
+      paperInputsEl.innerHTML = "";
+      data.papers.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "paper-row";
+        row.innerHTML = `
+          <div>
+            <strong>${p.name}</strong><br/>
+            <span class="paper-meta">Max ${p.max} &bull; Weight &times;${p.weight}</span>
+          </div>
+          <div>
+            <input type="number" min="0" max="${p.max}" step="0.5" data-idx="${idx}" class="comb-input" placeholder="Blank = target" />
+          </div>
+        `;
+        paperInputsEl.appendChild(row);
+      });
+
+      document.querySelectorAll(".comb-input").forEach((inp) => {
+        inp.addEventListener("input", calculate);
+      });
+
+      // Target grade dropdown
+      targetGradeEl.innerHTML = "";
+      data.combinedOrder.forEach((g) => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = `Grade ${g} (${data.combined[g]} / ${data.combinedMax})`;
+        if (g === "A") opt.selected = true;
+        targetGradeEl.appendChild(opt);
+      });
+
+      // Threshold reference table
+      tableTitle.textContent = `${data.title} (${data.code})`;
+      let html = `<thead><tr><th>Paper / Route</th><th>Max</th>`;
+      data.combinedOrder.forEach((g) => { html += `<th>${g}</th>`; });
+      html += `</tr></thead><tbody>`;
+
+      data.papers.forEach((p) => {
+        html += `<tr><td>${p.name}</td><td>${p.max}</td>`;
+        data.combinedOrder.forEach((g) => {
+          const match = p.t[g] ?? p.t[g.toLowerCase()];
+          html += `<td>${match !== undefined ? match : "—"}</td>`;
+        });
+        html += `</tr>`;
+      });
+
+      html += `<tr><td>Combined Weighted Total</td><td>${data.combinedMax}</td>`;
+      data.combinedOrder.forEach((g) => { html += `<td><strong>${data.combined[g]}</strong></td>`; });
+      html += `</tr></tbody>`;
+      thresholdTable.innerHTML = html;
+
+      updateSingleMax();
+      calculate();
+    }
+
+    function updateSingleMax() {
+      const p = currentData().papers[Number(paperSelectEl.value) || 0];
+      singleMaxLabel.textContent = `(0 – ${p.max})`;
+      singleMarkEl.max = p.max;
+    }
+
+    function calculate() {
+      const data = currentData();
+
+      if (mode === "single") {
+        const p = data.papers[Number(paperSelectEl.value) || 0];
+        const raw = singleMarkEl.value.trim();
+        if (raw === "") {
+          setResult("—", `Enter your raw mark out of ${p.max}.`, "Cambridge does not award A* on a single paper—only on combined totals.");
+          return;
+        }
+        const val = parseFloat(raw);
+        if (isNaN(val) || val < 0 || val > p.max) {
+          setResult("!", `Please enter a number between 0 and ${p.max}.`, "", "bad");
+          return;
+        }
+        const info = getGradeInfo(val, p.t, data.singleOrder);
+        let msg = info.grade === "U"
+          ? `Below pass boundary — ${info.toNext} mark(s) needed for ${info.next}.`
+          : info.next
+            ? `${info.above} mark(s) above ${info.grade} • ${info.toNext} mark(s) short of ${info.next}.`
+            : `Top single-paper grade (${info.above} mark(s) above boundary).`;
+        setResult(info.grade, msg, "Cambridge does not award A* on an individual paper—only across combined papers.", info.grade === "U" ? "bad" : "ok");
+        return;
+      }
+
+      // Combined / Reverse Mode
+      const inputs = Array.from(document.querySelectorAll(".comb-input"));
+      let weightedSum = 0;
+      let blanks = [];
+
+      for (const inp of inputs) {
+        const idx = Number(inp.dataset.idx);
+        const p = data.papers[idx];
+        const raw = inp.value.trim();
+        if (raw === "") {
+          blanks.push(p);
+        } else {
+          const val = parseFloat(raw);
+          if (isNaN(val) || val < 0 || val > p.max) {
+            setResult("!", `${p.name} must be between 0 and ${p.max}.`, "", "bad");
+            return;
+          }
+          weightedSum += val * p.weight;
+        }
+      }
+
+      weightedSum = Math.round(weightedSum * 100) / 100;
+
+      if (blanks.length === 0) {
+        const info = getGradeInfo(weightedSum, data.combined, data.combinedOrder);
+        const msg = info.next
+          ? `Weighted total: ${weightedSum} / ${data.combinedMax} • ${info.toNext} weighted mark(s) short of ${info.next}.`
+          : `Weighted total: ${weightedSum} / ${data.combinedMax} • Top grade achieved!`;
+        setResult(info.grade, msg, "Demo threshold values shown—check official Cambridge PDFs for exact series.", info.grade === "U" ? "bad" : "ok");
+      } else if (blanks.length === 1) {
+        const target = targetGradeEl.value;
+        const neededTotal = data.combined[target];
+        const p = blanks[0];
+        const remainingWeighted = neededTotal - weightedSum;
+        const neededRaw = Math.ceil((remainingWeighted - 1e-9) / p.weight);
+
+        if (neededRaw <= 0) {
+          setResult(`✓ ${target}`, `Already reached! Even 0 / ${p.max} on ${p.name} gives ${target}.`, `Current weighted score: ${weightedSum} / ${data.combinedMax}`, "ok");
+        } else if (neededRaw > p.max) {
+          setResult("Out of reach", `You would need ${neededRaw} / ${p.max} on ${p.name} for ${target}.`, `Try picking a lower target grade (current weighted score: ${weightedSum}).`, "bad");
+        } else {
+          setResult(`${neededRaw} / ${p.max}`, `Minimum raw mark needed on ${p.name} for grade ${target}.`, `Current weighted score: ${weightedSum} • Paper weight: ×${p.weight}`, "ok");
+        }
+      } else {
+        setResult("—", `Fill in all papers for a full grade, or leave just 1 blank to see what you need.`, `Currently ${blanks.length} papers are blank.`);
+      }
+    }
+
+    tabSingle.addEventListener("click", () => {
+      mode = "single";
+      tabSingle.classList.add("active");
+      tabCombined.classList.remove("active");
+      singleSection.classList.remove("hidden");
+      combinedSection.classList.add("hidden");
+      calculate();
+    });
+
+    tabCombined.addEventListener("click", () => {
+      mode = "combined";
+      tabCombined.classList.add("active");
+      tabSingle.classList.remove("active");
+      combinedSection.classList.remove("hidden");
+      singleSection.classList.add("hidden");
+      calculate();
+    });
+
+    levelEl.addEventListener("change", renderSelectors);
+    subjectEl.addEventListener("change", renderSelectors);
+    paperSelectEl.addEventListener("change", () => { updateSingleMax(); calculate(); });
+    singleMarkEl.addEventListener("input", calculate);
+    targetGradeEl.addEventListener("change", calculate);
+
+    renderSelectors();
+  </script>
 </body>
 </html>

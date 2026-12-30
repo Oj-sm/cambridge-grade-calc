@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Cambridge IGCSE &amp; AS/A Level Grade Threshold Calculator (2025-2026)</title>
-<meta name="description" content="Free, instant Cambridge grade threshold calculator for IGCSE (0580, 0625, 0620, 0610) and AS/A Level (9709, 9702, 9701, 9700) covering March 2025 to June 2026." />
-<meta name="google-site-verification" content="DzCgi_WBRQ9UsKZP84b4IY7OnhL92ocnvmVpLWN4Cds" />
+  <title>Cambridge IGCSE &amp; AS/A Level Grade Threshold Calculator (2025-2026)</title>
+  <meta name="description" content="Free, instant Cambridge grade threshold calculator for IGCSE (0580, 0625, 0620, 0610, 0452, 0450, 0478, 0455) and AS/A Level (9709, 9702, 9701, 9700) covering March 2025 to June 2026." />
+  <meta name="google-site-verification" content="DzCgi_WBRQ9UsKZP84b4IY7OnhL92ocnvmVpLWN4Cds" />
   <style>
     :root {
       --bg: #f3f5fa;
@@ -297,16 +297,17 @@
     </header>
 
     <div class="info-bar">
-   <strong>Official thresholds loaded:</strong> Complete 2025-2026 thresholds for <strong>IGCSE</strong> (0580, 0625, 0620, 0610) &amp; <strong>AS / A Level</strong> (9709, 9702, 9701, 9700) - March 2025 through June 2026.
- </div>
-      <main class="card">
-        <div style="margin-bottom:12px; max-width:260px;">
-     <label for="levelSelect">Qualification Level</label>
-     <select id="levelSelect">
-       <option value="igcse">IGCSE</option>
-       <option value="alevel">AS &amp; A Level</option>
-     </select>
-   </div>
+      <strong>Official thresholds loaded:</strong> Complete 2025-2026 thresholds for <strong>IGCSE</strong> (0580, 0625, 0620, 0610, 0452, 0450, 0478, 0455) &amp; <strong>AS / A Level</strong> (9709, 9702, 9701, 9700) - March 2025 through June 2026.
+    </div>
+
+    <main class="card">
+      <div style="margin-bottom:12px; max-width:260px;">
+        <label for="levelSelect">Qualification Level</label>
+        <select id="levelSelect">
+          <option value="igcse">IGCSE</option>
+          <option value="alevel">AS &amp; A Level</option>
+        </select>
+      </div>
       <div class="grid-3">
         <div>
           <label for="subjectSelect">Subject</label>
@@ -315,6 +316,10 @@
             <option value="0625">Physics (0625)</option>
             <option value="0620">Chemistry (0620)</option>
             <option value="0610">Biology (0610)</option>
+            <option value="0452">Accounting (0452)</option>
+            <option value="0450">Business Studies (0450)</option>
+            <option value="0478">Computer Science (0478)</option>
+            <option value="0455">Economics (0455)</option>
           </select>
         </div>
         <div>
@@ -367,9 +372,10 @@
         </div>
       </div>
     </main>
+
     <footer style="margin-top:24px; padding:12px 0; text-align:center; font-size:0.85rem; opacity:0.75;">
-  Unofficial calculator built using official Cambridge 2025–2026 grade threshold tables. Not affiliated with Cambridge International Education.
-</footer>
+      Unofficial calculator built using official Cambridge 2025–2026 grade threshold tables. Not affiliated with Cambridge International Education.
+    </footer>
 
     <section class="card">
       <h2 id="tableHeading">Published Grade Thresholds</h2>
@@ -410,19 +416,43 @@
     ];
 
     function paperInfo(subjectCode, compCode) {
-        if (subjectCode === "9709") {
-     const p = compCode[0];
-     const names = { "1":"Pure Math 1","2":"Pure Math 2","3":"Pure Math 3","4":"Mechanics","5":"Prob & Stats 1","6":"Prob & Stats 2" };
-     const max = (p === "1" || p === "3") ? 75 : 50;
-     return { name: `Comp ${compCode} — ${names[p] || "Paper " + p}`, max, weight: 1 };
-   }
-   if (["9702", "9701", "9700"].includes(subjectCode)) {
-     const p = compCode[0];
-     const names = { "1":"MCQ (AS)","2":"AS Structured","3":"Practical (×0.75)","4":"A2 Structured","5":"Planning & Analysis" };
-     const max = p === "2" ? 60 : p === "4" ? 100 : p === "5" ? 30 : 40;
-     const weight = p === "3" ? 0.75 : 1;
-     return { name: `Comp ${compCode} — ${names[p] || "Paper " + p}`, max, weight };
-   }
+      if (subjectCode === "9709") {
+        const p = compCode[0];
+        const names = { "1":"Pure Math 1","2":"Pure Math 2","3":"Pure Math 3","4":"Mechanics","5":"Prob & Stats 1","6":"Prob & Stats 2" };
+        const max = (p === "1" || p === "3") ? 75 : 50;
+        return { name: `Comp ${compCode} — ${names[p] || "Paper " + p}`, max, weight: 1 };
+      }
+      if (["9702", "9701", "9700"].includes(subjectCode)) {
+        const p = compCode[0];
+        const names = { "1":"MCQ (AS)","2":"AS Structured","3":"Practical (×0.75)","4":"A2 Structured","5":"Planning & Analysis" };
+        const max = p === "2" ? 60 : p === "4" ? 100 : p === "5" ? 30 : 40;
+        const weight = p === "3" ? 0.75 : 1;
+        return { name: `Comp ${compCode} — ${names[p] || "Paper " + p}`, max, weight };
+      }
+      if (subjectCode === "0452") {
+        const p = compCode[0];
+        if (compCode === "50") return { name: "Comp 50 — Single Paper", max: 90, weight: 1 };
+        if (p === "1") return { name: `Comp ${compCode} — Paper 1 (MCQ)`, max: 35, weight: 43 / 35 };
+        return { name: `Comp ${compCode} — Paper 2 (Structured)`, max: 100, weight: 1 };
+      }
+      if (subjectCode === "0450") {
+        const p = compCode[0];
+        if (compCode === "50") return { name: "Comp 50 — Single Paper", max: 90, weight: 1 };
+        const names = { "1": "Paper 1 (Short Answer & Data)", "2": "Paper 2 (Case Study)" };
+        return { name: `Comp ${compCode} — ${names[p] || "Paper " + p}`, max: 80, weight: 1 };
+      }
+      if (subjectCode === "0478") {
+        const p = compCode[0];
+        if (compCode === "50") return { name: "Comp 50 — Single Paper", max: 90, weight: 1 };
+        const names = { "1": "Paper 1 (Computer Systems)", "2": "Paper 2 (Algorithms & Prog)" };
+        return { name: `Comp ${compCode} — ${names[p] || "Paper " + p}`, max: 75, weight: 1 };
+      }
+      if (subjectCode === "0455") {
+        const p = compCode[0];
+        if (compCode === "50") return { name: "Comp 50 — Single Paper", max: 90, weight: 1 };
+        if (p === "1") return { name: `Comp ${compCode} — Paper 1 (MCQ)`, max: 30, weight: 1.5 };
+        return { name: `Comp ${compCode} — Paper 2 (Structured)`, max: 90, weight: 105 / 90 };
+      }
       const p = compCode[0];
       if (subjectCode === "0580") {
         const names = {
@@ -451,6 +481,10 @@
       const first = comps[0][0];
       const tier = (first === "2") ? "Extended" : "Core";
       const max = comps.length === 2 ? (tier === "Core" ? 160 : 200) : 200;
+      return { id: comps.join(","), comps, tier, max, opt, t };
+    }
+
+    function mkIGCRoute(comps, t, opt = "", max = 150, tier = "Standard") {
       return { id: comps.join(","), comps, tier, max, opt, t };
     }
 
@@ -842,9 +876,215 @@
             ]
           }
         }
+      },
+
+      "0452": {
+        name: "Accounting",
+        series: {
+          "2026-06": {
+            comp: {
+              "11": [23,18,13,12,11,10,9], "12": [24,19,14,12,11,10,9], "13": [23,18,13,12,11,10,9], "17": [23,18,13,12,11,10,9],
+              "21": [52,38,24,19,15,11,6], "22": [58,42,25,20,15,11,6], "23": [52,38,24,19,15,11,6],
+              "50": [60,48,36,32,29,25,21]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [100,80,60,40,34,29,23,17], "", 143),
+              mkIGCRoute(["12","22"], [111,88,65,42,35,29,23,17], "", 143),
+              mkIGCRoute(["13","23"], [100,80,60,40,34,29,23,17], "", 143),
+              mkIGCRoute(["17","21"], [100,80,60,40,34,29,23,17], "", 143),
+              mkIGCRoute(["50"], [69,60,48,36,32,29,25,21], "P1", 90)
+            ]
+          },
+          "2026-03": {
+            comp: { "12": [25,20,15,14,13,11,10], "22": [56,42,28,22,17,12,7] },
+            routes: [ mkIGCRoute(["12","22"], [108,87,66,46,39,33,26,19], "", 143) ]
+          },
+          "2025-11": {
+            comp: {
+              "12": [23,18,14,13,12,11,10], "13": [23,18,13,12,11,10,9],
+              "22": [59,45,31,24,17,11,6], "23": [60,45,31,24,18,12,6]
+            },
+            routes: [
+              mkIGCRoute(["12","22"], [107,87,67,48,40,32,25,18], "AY", 143),
+              mkIGCRoute(["13","23"], [109,88,67,47,39,32,24,16], "AZ", 143)
+            ]
+          },
+          "2025-06": {
+            comp: {
+              "11": [23,18,13,12,11,10,9], "12": [23,18,13,12,11,10,9], "13": [23,18,13,12,11,10,9],
+              "21": [51,37,24,19,15,11,6], "22": [55,39,24,19,15,11,6], "23": [51,37,24,19,15,11,6]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [99,79,59,40,34,29,23,17], "AX", 143),
+              mkIGCRoute(["12","22"], [105,83,61,40,34,29,23,17], "AY", 143),
+              mkIGCRoute(["13","23"], [99,79,59,40,34,29,23,17], "AZ", 143)
+            ]
+          },
+          "2025-03": {
+            comp: { "12": [28,21,15,14,13,11,9], "22": [59,45,32,26,20,15,11] },
+            routes: [ mkIGCRoute(["12","22"], [115,93,71,50,43,36,29,22], "AY", 143) ]
+          }
+        }
+      },
+
+      "0450": {
+        name: "Business Studies",
+        series: {
+          "2026-06": {
+            comp: {
+              "11": [45,37,28,24,19,14,9], "12": [47,39,30,25,20,14,8], "13": [42,34,25,21,17,14,11],
+              "21": [35,28,22,18,15,12,9], "22": [42,34,27,23,19,15,11], "23": [38,29,21,18,15,12,9],
+              "50": [62,52,43,36,29,22,15]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [95,80,65,50,42,34,26,18], "", 160),
+              mkIGCRoute(["12","22"], [105,89,73,57,48,39,29,19], "", 160),
+              mkIGCRoute(["13","23"], [97,80,63,46,39,32,26,20], "", 160),
+              mkIGCRoute(["50"], [72,62,52,43,36,29,22,15], "P1", 90)
+            ]
+          },
+          "2026-03": {
+            comp: { "12": [47,38,30,25,20,15,10], "22": [37,30,23,19,15,11,7] },
+            routes: [ mkIGCRoute(["12","22"], [100,84,68,53,44,35,26,17], "", 160) ]
+          },
+          "2025-11": {
+            comp: {
+              "11": [45,36,27,22,17,13,9], "12": [48,38,27,22,17,13,9], "13": [44,34,23,19,15,12,9],
+              "21": [36,27,19,16,14,11,8], "22": [39,32,25,20,16,12,8], "23": [43,34,26,21,17,12,7]
+            },
+            routes: [
+              mkIGCRoute(["12","21"], [103,84,65,46,38,31,24,17], "W", 160),
+              mkIGCRoute(["11","21"], [99,81,63,46,38,31,24,17], "X", 160),
+              mkIGCRoute(["12","22"], [105,87,69,52,42,33,25,17], "Y", 160),
+              mkIGCRoute(["13","23"], [106,87,68,49,40,32,24,16], "Z", 160)
+            ]
+          },
+          "2025-06": {
+            comp: {
+              "11": [44,35,27,22,17,13,9], "12": [47,38,30,25,20,14,8], "13": [45,36,28,23,19,14,9],
+              "21": [37,30,22,18,15,12,9], "22": [42,34,26,22,18,14,10], "23": [42,34,26,22,18,14,10],
+              "50": [67,57,48,40,33,24,15]
+            },
+            routes: [
+              mkIGCRoute(["11","22"], [103,86,69,53,44,35,27,19], "WA", 160),
+              mkIGCRoute(["11","21"], [97,81,65,49,40,32,25,18], "X", 160),
+              mkIGCRoute(["12","22"], [106,89,72,56,47,38,28,18], "Y", 160),
+              mkIGCRoute(["13","23"], [104,87,70,54,45,37,28,19], "Z", 160),
+              mkIGCRoute(["50"], [77,67,57,48,40,33,24,15], "P1", 90)
+            ]
+          },
+          "2025-03": {
+            comp: { "12": [50,41,32,27,22,18,14], "22": [42,35,28,23,19,15,11] },
+            routes: [ mkIGCRoute(["12","22"], [108,92,76,60,50,41,33,25], "Y", 160) ]
+          }
+        }
+      },
+
+      "0478": {
+        name: "Computer Science",
+        series: {
+          "2026-06": {
+            comp: {
+              "11": [46,35,24,21,18,15,11], "12": [47,35,23,19,15,11,7], "13": [44,33,22,18,15,12,9],
+              "21": [47,34,22,18,14,10,7], "22": [47,33,20,17,14,11,8], "23": [47,34,21,18,15,12,9],
+              "50": [69,54,40,34,28,22,16]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [117,93,69,46,39,32,25,18], "", 150),
+              mkIGCRoute(["12","22"], [120,94,68,43,36,29,22,15], "", 150),
+              mkIGCRoute(["13","23"], [115,91,67,43,36,30,24,18], "", 150),
+              mkIGCRoute(["50"], [79,69,54,40,34,28,22,16], "P1", 90)
+            ]
+          },
+          "2026-03": {
+            comp: { "12": [46,34,22,18,15,11,7], "22": [43,33,23,19,15,12,9] },
+            routes: [ mkIGCRoute(["12","22"], [111,89,67,45,37,30,23,16], "", 150) ]
+          },
+          "2025-11": {
+            comp: {
+              "11": [41,31,22,18,14,11,8], "12": [41,31,22,18,14,11,8], "13": [41,31,22,18,14,11,8],
+              "21": [43,33,23,19,15,11,7], "22": [43,33,23,19,15,11,7], "23": [43,33,23,19,15,11,7]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [104,84,64,45,37,29,22,15], "AX", 150),
+              mkIGCRoute(["12","22"], [104,84,64,45,37,29,22,15], "AY", 150),
+              mkIGCRoute(["13","23"], [104,84,64,45,37,29,22,15], "AZ", 150)
+            ]
+          },
+          "2025-06": {
+            comp: {
+              "11": [45,35,24,21,18,15,12], "12": [48,36,24,20,17,14,11], "13": [44,33,21,18,15,12,9],
+              "21": [49,37,26,21,17,13,9], "22": [52,41,30,27,24,21,18], "23": [46,34,23,19,15,12,9],
+              "50": [71,59,48,39,31,23,15]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [116,94,72,50,42,35,28,21], "AX", 150),
+              mkIGCRoute(["12","22"], [123,100,77,54,47,41,35,29], "AY", 150),
+              mkIGCRoute(["13","23"], [113,90,67,44,37,30,24,18], "AZ", 150),
+              mkIGCRoute(["50"], [80,71,59,48,39,31,23,15], "P1", 90)
+            ]
+          },
+          "2025-03": {
+            comp: { "12": [49,39,28,24,20,15,10], "22": [55,45,36,30,24,19,14] },
+            routes: [ mkIGCRoute(["12","22"], [124,104,84,64,54,44,34,24], "AY", 150) ]
+          }
+        }
+      },
+
+      "0455": {
+        name: "Economics",
+        series: {
+          "2026-06": {
+            comp: {
+              "11": [23,20,17,15,14,12,10], "12": [22,19,17,15,12,10,8], "13": [23,20,17,15,13,11,9], "17": [23,20,17,15,14,12,10],
+              "21": [58,48,39,34,28,22,16], "22": [55,43,31,26,21,17,13], "23": [59,47,35,30,25,20,15],
+              "50": [64,55,46,41,36,30,24]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [118,102,86,71,62,54,44,34], "", 150),
+              mkIGCRoute(["12","22"], [115,97,79,62,52,43,35,27], "", 150),
+              mkIGCRoute(["13","23"], [122,103,84,66,57,49,40,31], "", 150),
+              mkIGCRoute(["17","21"], [118,102,86,71,62,54,44,34], "", 150),
+              mkIGCRoute(["50"], [73,64,55,46,41,36,30,24], "P1", 90)
+            ]
+          },
+          "2026-03": {
+            comp: { "12": [26,21,17,14,12,10,8], "22": [62,51,40,33,26,20,14] },
+            routes: [ mkIGCRoute(["12","22"], [130,111,91,72,60,48,38,28], "", 150) ]
+          },
+          "2025-11": {
+            comp: {
+              "11": [25,22,19,16,14,12,10], "12": [25,20,16,14,12,10,8], "13": [24,21,18,15,13,11,9],
+              "21": [60,49,37,30,22,15,9], "22": [58,46,34,27,20,14,8], "23": [59,48,38,31,24,17,10]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [126,108,90,72,59,47,36,25], "X", 150),
+              mkIGCRoute(["12","22"], [126,105,84,64,52,41,31,21], "Y", 150),
+              mkIGCRoute(["13","23"], [122,105,88,71,59,48,36,24], "Z", 150)
+            ]
+          },
+          "2025-06": {
+            comp: {
+              "11": [21,18,15,13,12,10,8], "12": [24,20,17,14,12,10,8], "13": [22,19,16,14,12,10,8],
+              "21": [56,45,35,30,25,19,13], "22": [60,49,36,32,26,20,14], "23": [56,45,35,30,25,19,13],
+              "50": [69,60,51,42,33,24,15]
+            },
+            routes: [
+              mkIGCRoute(["11","21"], [114,97,80,63,55,47,37,27], "X", 150),
+              mkIGCRoute(["12","22"], [125,106,87,68,58,48,38,28], "Y", 150),
+              mkIGCRoute(["13","23"], [115,98,81,65,56,47,37,27], "Z", 150),
+              mkIGCRoute(["50"], [78,69,60,51,42,33,24,15], "P1", 90)
+            ]
+          },
+          "2025-03": {
+            comp: { "12": [23,20,17,15,13,11,9], "22": [63,52,42,36,30,23,16] },
+            routes: [ mkIGCRoute(["12","22"], [125,108,91,75,65,55,43,31], "Y", 150) ]
+          }
+        }
       }
     };
-// --- AS & A Level Helper & Data Add-On ---
+
+    // --- AS & A Level Helper & Data Add-On ---
     const ALEVEL_GRADES = ["A*", "A", "B", "C", "D", "E"];
     const AS_GRADES = ["a", "b", "c", "d", "e"];
     const COMP_GRADES = ["A", "B", "C", "D", "E"];
@@ -1287,7 +1527,7 @@
         }
       }
     });
-    
+
     const subjectEl = document.getElementById("subjectSelect");
     const seriesEl = document.getElementById("seriesSelect");
     const routeEl = document.getElementById("routeSelect");
@@ -1435,7 +1675,7 @@
         row.innerHTML = `
           <div>
             <strong>${info.name}</strong><br />
-            <span class="paper-meta">Max ${info.max} &bull; Weight &times;${info.weight}</span>
+            <span class="paper-meta">Max ${info.max} &bull; Weight &times;${Math.round(info.weight * 1000) / 1000}</span>
           </div>
           <div>
             <input type="number" min="0" max="${info.max}" step="0.5" data-comp="${k}" data-idx="${idx}" class="comb-input" placeholder="Blank = target" />
@@ -1591,7 +1831,7 @@
           setResult("Out of reach", `Even full marks (${b.info.max}/${b.info.max}) on Comp ${b.k} reaches ${maxPossible} / ${route.max} (needs ${neededTotal} for ${target}).`, `Try selecting a lower target grade.`, "bad");
         } else {
           const share = `${subj.name} (${code}) ${sLbl}: I need ${neededRaw}/${b.info.max} on Comp ${b.k} for Grade ${target} — ${window.location.origin}`;
-          setResult(`${neededRaw} / ${b.info.max}`, `Minimum raw mark needed on ${b.info.name} for grade ${target}.`, `Current weighted score: ${weightedSum} • Target total: ${neededTotal} / ${route.max} (weight ×${b.info.weight})`, "ok", share);
+          setResult(`${neededRaw} / ${b.info.max}`, `Minimum raw mark needed on ${b.info.name} for grade ${target}.`, `Current weighted score: ${weightedSum} • Target total: ${neededTotal} / ${route.max} (weight ×${Math.round(b.info.weight * 1000) / 1000})`, "ok", share);
         }
       } else {
         setResult("—", `Enter all papers for a combined grade, or leave just 1 blank to find your target mark.`, `${blanks.length} papers are currently blank.`);
@@ -1643,33 +1883,37 @@
     targetGradeEl.addEventListener("change", calculate);
 
     const levelEl = document.getElementById("levelSelect");
- const SUBJECTS_BY_LEVEL = {
-   igcse: [
-     { code: "0580", label: "Mathematics (0580)" },
-     { code: "0625", label: "Physics (0625)" },
-     { code: "0620", label: "Chemistry (0620)" },
-     { code: "0610", label: "Biology (0610)" }
-   ],
-   alevel: [
-     { code: "9709", label: "Mathematics (9709)" },
-     { code: "9702", label: "Physics (9702)" },
-     { code: "9701", label: "Chemistry (9701)" },
-     { code: "9700", label: "Biology (9700)" }
-   ]
- };
+    const SUBJECTS_BY_LEVEL = {
+      igcse: [
+        { code: "0580", label: "Mathematics (0580)" },
+        { code: "0625", label: "Physics (0625)" },
+        { code: "0620", label: "Chemistry (0620)" },
+        { code: "0610", label: "Biology (0610)" },
+        { code: "0452", label: "Accounting (0452)" },
+        { code: "0450", label: "Business Studies (0450)" },
+        { code: "0478", label: "Computer Science (0478)" },
+        { code: "0455", label: "Economics (0455)" }
+      ],
+      alevel: [
+        { code: "9709", label: "Mathematics (9709)" },
+        { code: "9702", label: "Physics (9702)" },
+        { code: "9701", label: "Chemistry (9701)" },
+        { code: "9700", label: "Biology (9700)" }
+      ]
+    };
 
- function populateSubjectsByLevel() {
-   const list = SUBJECTS_BY_LEVEL[levelEl.value];
-   subjectEl.innerHTML = "";
-   list.forEach(s => {
-     const opt = document.createElement("option");
-     opt.value = s.code;
-     opt.textContent = s.label;
-     subjectEl.appendChild(opt);
-   });
-   populateSeries();
- }
- levelEl.addEventListener("change", populateSubjectsByLevel);
+    function populateSubjectsByLevel() {
+      const list = SUBJECTS_BY_LEVEL[levelEl.value];
+      subjectEl.innerHTML = "";
+      list.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.code;
+        opt.textContent = s.label;
+        subjectEl.appendChild(opt);
+      });
+      populateSeries();
+    }
+    levelEl.addEventListener("change", populateSubjectsByLevel);
     populateSeries();
   </script>
 </body>

@@ -1903,7 +1903,9 @@
     };
 
     function populateSubjectsByLevel() {
-      const list = SUBJECTS_BY_LEVEL[levelEl.value];
+      const list = [...SUBJECTS_BY_LEVEL[levelEl.value]].sort((a, b) =>
+        a.label.localeCompare(b.label)
+      );
       subjectEl.innerHTML = "";
       list.forEach(s => {
         const opt = document.createElement("option");
@@ -1914,7 +1916,7 @@
       populateSeries();
     }
     levelEl.addEventListener("change", populateSubjectsByLevel);
-    populateSeries();
+    populateSubjectsByLevel();
   </script>
 </body>
 </html>
